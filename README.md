@@ -4,14 +4,6 @@ A browser-based soundboard for tabletop role-playing sessions with music playlis
 
 ![DnD Soundboard screenshot](assets/screenshot.png)
 
-## Version
-
-**Current: 0.5.0**
-
-0.5.0 — Adds Random, Round Robin, and Hold SFX modes, configurable asset pools, improved scene automation, persistent pad-menu state, and restoration of the active game and session after refresh.
-
-See [Release Notes 0.5.0](RELEASE_NOTES_0.5.0.md) for the complete change list.
-
 ## Features
 
 - Music playlists with crossfade and track or playlist looping
