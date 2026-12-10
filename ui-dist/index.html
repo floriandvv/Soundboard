@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DnD Soundboard · build 2026-09-09-scene-fix-r2</title>
-  <meta name="soundboard-ui-build" content="2026-09-09-scene-fix-r2" />
+  <title>DnD Soundboard · build 2026-09-09-player-output-r4</title>
+  <meta name="soundboard-ui-build" content="2026-09-09-player-output-r4" />
   <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="any" />
   <link rel="icon" href="/favicon.png" type="image/png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,6 +37,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
     .dialogBackdrop { background: rgba(2,6,23,.72); }
+    .playerWaveform { width: min(100%, 160px); height: 48px; opacity: .92; }
     .setupField { margin-top: .75rem; }
     .setupField:focus { outline: 1px solid rgba(52,211,153,.8); outline-offset: 2px; box-shadow: 0 0 0 2px rgba(52,211,153,.12); }
     .playlistChevron { display: block; width: .58rem; height: .58rem; border-top: 2px solid currentColor; border-right: 2px solid currentColor; }
@@ -52,7 +53,7 @@
     .playbackGlyph { display: inline-block; flex: 0 0 auto; width: 1rem; height: 1rem; color: currentColor; }
     .playbackGlyphSquare { background: currentColor; border: 0; border-radius: .12rem; }
     .playbackGlyphTriangle { width: 0; height: 0; border-top: .5rem solid transparent; border-bottom: .5rem solid transparent; border-left: .72rem solid currentColor; }
-    /* build 2026-09-09-scene-fix-r2: asset add boxes always use the full bank width */
+    /* build 2026-09-09-player-output-r4: asset add boxes always use the full bank width */
     .assetAddArea { display: block; width: 100%; min-width: 0; }
     .assetAddLabel { display: block; width: 100%; margin-bottom: .5rem; }
     .assetAddGrid { display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
@@ -97,6 +98,7 @@
         builder: 'Spiel zusammenstellen', closeBuilder: 'Zusammenstellung schließen',
         music: 'Musik', ambience: 'Ambience', sfx: 'SFX',
         audioEnable: 'Audio aktivieren', audioActive: 'Audio aktiv', audioLocked: 'Audio gesperrt',
+        localOutput: 'Lokale Ausgabe', playerTabVolume: 'Spieler-Ausgabe', outputTarget: 'Audio-Ausgang', outputAdmin: 'Admin', outputPlayer: 'Spieler-Tab', playerOutputOpen: 'Spieler-Tab öffnen', playerOutputDisable: 'Spieler-Ausgabe beenden', playerOutputReopen: 'Spieler-Tab erneut öffnen', playerOutputWaiting: 'Im Spieler-Tab Audio aktivieren', playerOutputConnected: 'Spieler-Tab verbunden', playerOutputDisconnected: 'Spieler-Tab getrennt', playerOutputLocal: 'Lokale Wiedergabe aktiv', playerOutputUnavailable: 'Geteilte Ausgabe wird von diesem Browser nicht unterstützt.', playerOutputPopupBlocked: 'Der Spieler-Tab wurde vom Browser blockiert.', playerAudioEnable: 'Audio aktivieren', playerAudioActive: 'Audio aktiv', playerPlaying: 'Wiedergabe l\u00e4uft', playerPaused: 'Pausiert', playerStopped: 'Wiedergabe aus', playerStarting: 'Wird gestartet...', playerReady: 'Bereit', playerWaiting: 'Audio freigeben', playerOutputOff: 'Spieler-Ausgabe aus', playerPause: 'Pause', playerAudioFailed: 'Audio konnte nicht aktiviert werden. Bitte erneut klicken.',
         playbackMode: 'Wiedergabemodus', playbackStopped: 'Wiedergabe aus', playbackScene: 'Aktive Szene abspielen', playbackAuto: 'Szenen automatisch abspielen',
         playbackStoppedHint: 'Keine Sounds werden automatisch gestartet.', playbackSceneHint: 'Szenenwechsel stoppt die Wiedergabe.', playbackAutoHint: 'Szenenwechsel startet die festgelegten Sounds.',
         sceneChangeStart: 'Beim Szenenwechsel starten', sceneChangeStartShort: 'Beim Szenenwechsel', sceneChangeStartHint: 'Diesen Sound beim Wechsel in diese Szene starten.', sceneAutomationConfigured: 'Automatische Sounds eingerichtet',
@@ -136,6 +138,7 @@
         builder: 'Build game', closeBuilder: 'Close builder',
         music: 'Music', ambience: 'Ambience', sfx: 'SFX',
         audioEnable: 'Enable audio', audioActive: 'Audio active', audioLocked: 'Audio locked',
+        localOutput: 'Local output', playerTabVolume: 'Player output', outputTarget: 'Audio output', outputAdmin: 'Admin', outputPlayer: 'Player tab', playerOutputOpen: 'Open player tab', playerOutputDisable: 'End player output', playerOutputReopen: 'Reopen player tab', playerOutputWaiting: 'Enable audio in the player tab', playerOutputConnected: 'Player tab connected', playerOutputDisconnected: 'Player tab disconnected', playerOutputLocal: 'Local playback active', playerOutputUnavailable: 'Shared output is not supported by this browser.', playerOutputPopupBlocked: 'The browser blocked the player tab.', playerAudioEnable: 'Enable audio', playerAudioActive: 'Audio active', playerPlaying: 'Playing', playerPaused: 'Paused', playerStopped: 'Playback stopped', playerStarting: 'Starting...', playerReady: 'Ready', playerWaiting: 'Enable audio', playerOutputOff: 'Player output off', playerPause: 'Pause', playerAudioFailed: 'Could not enable audio. Please click again.',
         playbackMode: 'Playback mode', playbackStopped: 'Playback off', playbackScene: 'Play active scene', playbackAuto: 'Play scenes automatically',
         playbackStoppedHint: 'No sounds start automatically.', playbackSceneHint: 'Scene changes stop playback.', playbackAutoHint: 'Scene changes start the selected sounds.',
         sceneChangeStart: 'Start on scene change', sceneChangeStartShort: 'On scene change', sceneChangeStartHint: 'Start this sound when entering this scene.', sceneAutomationConfigured: 'Automatic sounds configured',
@@ -498,6 +501,769 @@
     const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
     const dbToGain = (db) => Math.pow(10, db/20);
 
+    const PLAYER_CHANNEL_PREFIX = 'dnd-soundboard-player-v1:';
+    const PLAYER_VOLUME_KEY = 'dnd-soundboard-player-output-db';
+    const PLAYER_QUERY_TOKEN = new URLSearchParams(window.location.search).get('player');
+    const IS_PLAYER_TAB = PLAYER_QUERY_TOKEN !== null;
+    const PLAYER_TOKEN_RE = /^[a-f0-9]{32}$/i;
+
+    function readPlayerOutputDb() {
+      try {
+        const value = Number(localStorage.getItem(PLAYER_VOLUME_KEY));
+        return Number.isFinite(value) ? clamp(value, -40, 0) : -10;
+      } catch { return -10; }
+    }
+
+    function newSyncId() {
+      try {
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+      } catch { return `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 18)}`; }
+    }
+
+    const playerSync = {
+      channel: null,
+      token: null,
+      outputEnabled: false,
+      selectedTarget: 'admin',
+      online: false,
+      playerUnlocked: false,
+      lastSeen: 0,
+      volumeDb: readPlayerOutputDb(),
+      livenessTimer: null,
+      revision: 0,
+      unavailable: false,
+    };
+
+    const playerRuntime = {
+      channel: null,
+      token: null,
+      clientId: newSyncId(),
+      unlocked: false,
+      enabled: false,
+      context: null,
+      masterGain: null,
+      analyser: null,
+      waveformFrame: null,
+      buses: {},
+      music: null,
+      ambience: new Map(),
+      sfx: new Map(),
+      latestSnapshot: null,
+      statusMessage: '',
+      heartbeatTimer: null,
+    };
+
+    function sendPlayerMessage(message) {
+      if (IS_PLAYER_TAB || !playerSync.channel) return;
+      try { playerSync.channel.postMessage(message); } catch (error) { console.warn('Player sync send failed', error); }
+    }
+
+    function assetForPlayer(assetId) {
+      if (!assetId || !state.library) return null;
+      for (const bucket of ['Musik', 'Ambience', 'SFX']) {
+        const asset = (state.library[bucket] || []).find(item => item.id === assetId);
+        if (asset) return asset;
+      }
+      return null;
+    }
+
+    function buildPlayerSnapshot() {
+      const audio = state.audio;
+      const musicNode = audio.music.node;
+      const activeSceneData = activeScene();
+      const music = musicNode ? {
+        assetId: musicNode.assetId,
+        currentTime: Number(musicNode.audioEl?.currentTime) || 0,
+        paused: !!musicNode.audioEl?.paused || audio.music.status === 'paused',
+        loopMode: audio.music.loopMode || (audio.music.loop ? 'track' : 'off'),
+        crossfadeSec: Number(audio.music.crossfadeSec) || 0.15,
+      } : null;
+      const ambience = Array.from(audio.ambience.nodes.values()).map(node => {
+        const layer = (activeSceneData?.ambienceBank || []).find(item => item.assetId === node.assetId);
+        return {
+          assetId: node.assetId,
+          currentTime: Number(node.audioEl?.currentTime) || 0,
+          volDb: clamp(Number(layer?.volDb) || 0, -40, 12),
+          fadeSec: Number(layer?.fadeSec) || 0.15,
+        };
+      });
+      const sfxLoops = Array.from(audio.sfx.allVoices)
+        .filter(voice => voice.loop && !voice.stopping)
+        .map(voice => {
+          let currentTime = Number(voice.audioEl?.currentTime) || 0;
+          if (!voice.audioEl && voice.src?.buffer && audio.ctx) {
+            const duration = Number(voice.src.buffer.duration) || 0;
+            const elapsed = Math.max(0, audio.ctx.currentTime - (voice.startedAt || audio.ctx.currentTime));
+            currentTime = duration > 0 ? elapsed % duration : elapsed;
+          }
+          return { voiceId: voice.syncId, assetId: voice.assetId, currentTime, gainDb: voice.gainDb, loop: true };
+        });
+      const assetIds = [...new Set([
+        ...(music ? [music.assetId] : []),
+        ...ambience.map(item => item.assetId),
+        ...sfxLoops.map(item => item.assetId),
+      ].filter(Boolean))];
+      return {
+        revision: ++playerSync.revision,
+        sampledAt: Date.now(),
+        enabled: !!playerSync.outputEnabled,
+        mode: audio.playbackMode,
+        playerDb: playerSync.volumeDb,
+        buses: {
+          music: Number(audio.buses.music.db) || -14,
+          ambience: Number(audio.buses.ambience.db) || -16,
+          sfx: Number(audio.buses.sfx.db) || -6,
+        },
+        ducking: { active: !!audio.ducking.active, amountDb: Number(audio.ducking.amountDb) || -8 },
+        music,
+        ambience,
+        sfxLoops,
+        assetIds,
+      };
+    }
+
+    function publishPlayerSnapshot() {
+      if (IS_PLAYER_TAB || !playerSync.channel) return;
+      sendPlayerMessage({ type: 'snapshot', payload: buildPlayerSnapshot() });
+    }
+
+    function refreshAdminLocalOutput() {
+      const shouldMute = playerSync.selectedTarget === 'player' && playerSync.outputEnabled && playerSync.online;
+      const gain = state.audio.master.gain;
+      if (!gain || !state.audio.ctx) return;
+      const target = shouldMute ? 0.0001 : dbToGain(state.audio.master.db);
+      const param = gain.gain;
+      param.cancelScheduledValues(state.audio.ctx.currentTime);
+      param.setTargetAtTime(target, state.audio.ctx.currentTime, 0.025);
+    }
+
+    function handleAdminPlayerMessage(message) {
+      if (!message || typeof message !== 'object') return;
+      if (message.type === 'hello' || message.type === 'presence') {
+        const wasOnline = playerSync.online;
+        const wasUnlocked = playerSync.playerUnlocked;
+        playerSync.lastSeen = Date.now();
+        playerSync.online = true;
+        playerSync.playerUnlocked = !!message.unlocked;
+        if (message.type === 'hello') {
+          sendPlayerMessage({ type: 'control', enabled: !!playerSync.outputEnabled });
+          publishPlayerSnapshot();
+        } else if (wasUnlocked !== playerSync.playerUnlocked && playerSync.playerUnlocked) {
+          publishPlayerSnapshot();
+        }
+        if (wasOnline !== playerSync.online || wasUnlocked !== playerSync.playerUnlocked) {
+          refreshAdminLocalOutput();
+          render();
+        }
+        return;
+      }
+      if (message.type === 'bye') {
+        playerSync.online = false;
+        playerSync.playerUnlocked = false;
+        playerSync.outputEnabled = false;
+        playerSync.selectedTarget = 'admin';
+        playerSync.lastSeen = 0;
+        refreshAdminLocalOutput();
+        render();
+        return;
+      }
+      if (message.type === 'sync_request') publishPlayerSnapshot();
+    }
+
+    function ensureAdminPlayerChannel() {
+      if (playerSync.channel) return true;
+      if (typeof window.BroadcastChannel !== 'function') {
+        playerSync.unavailable = true;
+        return false;
+      }
+      playerSync.token = newSyncId();
+      try {
+        playerSync.channel = new BroadcastChannel(`${PLAYER_CHANNEL_PREFIX}${playerSync.token}`);
+        playerSync.channel.onmessage = event => handleAdminPlayerMessage(event.data);
+      } catch (error) {
+        playerSync.channel = null;
+        playerSync.unavailable = true;
+        console.warn('BroadcastChannel unavailable', error);
+        return false;
+      }
+      if (!playerSync.livenessTimer) {
+        playerSync.livenessTimer = setInterval(() => {
+          const wasOnline = playerSync.online;
+          const fresh = playerSync.lastSeen > 0 && Date.now() - playerSync.lastSeen < 4500;
+          playerSync.online = fresh;
+          if (!fresh) playerSync.playerUnlocked = false;
+          if (wasOnline !== playerSync.online) {
+            if (!playerSync.online) {
+              playerSync.outputEnabled = false;
+              playerSync.selectedTarget = 'admin';
+            }
+            refreshAdminLocalOutput();
+            render();
+          }
+        }, 1200);
+      }
+      return true;
+    }
+
+    function setPlayerOutputDb(value) {
+      playerSync.volumeDb = clamp(Number(value) || 0, -40, 0);
+      try { localStorage.setItem(PLAYER_VOLUME_KEY, String(playerSync.volumeDb)); } catch {}
+      publishPlayerSnapshot();
+      render();
+    }
+
+    function selectOutputTarget(target) {
+      if (target === 'admin') {
+        playerSync.selectedTarget = 'admin';
+        if (playerSync.outputEnabled) {
+          playerSync.outputEnabled = false;
+          sendPlayerMessage({ type: 'control', enabled: false });
+          publishPlayerSnapshot();
+        }
+        refreshAdminLocalOutput();
+        render();
+        return;
+      }
+      if (target !== 'player') return;
+      if (!ensureAdminPlayerChannel()) {
+        toast(t('playerOutputUnavailable'), 'warn');
+        return;
+      }
+      const wasSelected = playerSync.selectedTarget === 'player' && playerSync.outputEnabled;
+      playerSync.selectedTarget = 'player';
+      playerSync.outputEnabled = true;
+      let opened = true;
+      if (!playerSync.online) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('player', playerSync.token);
+        opened = window.open(url.toString(), 'dnd-soundboard-player');
+      }
+      sendPlayerMessage({ type: 'control', enabled: true });
+      publishPlayerSnapshot();
+      refreshAdminLocalOutput();
+      if (!opened && !playerSync.online) toast(t('playerOutputPopupBlocked'), 'warn');
+      if (wasSelected && playerSync.online) return;
+      render();
+    }
+
+    function renderOutputTargetSwitch() {
+      const selected = playerSync.selectedTarget || 'admin';
+      const buttonClass = target => `min-h-9 px-3 py-1.5 rounded-md text-xs font-semibold transition ${selected === target ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent'}`;
+      return el('div', { class: 'inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-slate-950/70 p-1', role: 'group', 'aria-label': t('outputTarget') }, [
+        el('button', { type: 'button', class: buttonClass('admin'), text: t('outputAdmin'), onClick: () => selectOutputTarget('admin'), 'aria-pressed': selected === 'admin' }),
+        el('button', { type: 'button', class: buttonClass('player'), text: t('outputPlayer'), onClick: () => selectOutputTarget('player'), 'aria-pressed': selected === 'player', title: playerSync.online && !playerSync.playerUnlocked ? t('playerOutputWaiting') : t('playerOutputOpen') }),
+      ]);
+    }
+
+    function setSelectedOutputDb(value) {
+      if (playerSync.selectedTarget === 'player') setPlayerOutputDb(value);
+      else setMasterDb(value);
+    }
+
+    function playerOutputStatusText() {
+      if (playerSync.selectedTarget !== 'player') return t('playerOutputLocal');
+      if (playerSync.unavailable || !playerSync.online) return t('playerOutputDisconnected');
+      if (!playerSync.playerUnlocked) return t('playerOutputWaiting');
+      return t('playerOutputConnected');
+    }
+
+    function playerStreamUrl(assetId) {
+      return `/api/stream-by-id/${encodeURIComponent(assetId)}`;
+    }
+
+    function playerPost(message) {
+      if (!playerRuntime.channel) return;
+      try { playerRuntime.channel.postMessage(message); } catch (error) { console.warn('Player channel send failed', error); }
+    }
+
+    function playerSendPresence(type='presence') {
+      playerPost({
+        type,
+        clientId: playerRuntime.clientId,
+        unlocked: !!playerRuntime.unlocked && playerRuntime.context?.state === 'running',
+      });
+    }
+
+    function ensurePlayerAudio() {
+      if (playerRuntime.context) return playerRuntime.context;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) throw new Error('Web Audio is not available');
+      const ctx = new Ctx();
+      const master = ctx.createGain();
+      master.gain.value = 0.0001;
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.82;
+      analyser.minDecibels = -90;
+      analyser.maxDecibels = -35;
+      master.connect(analyser);
+      analyser.connect(ctx.destination);
+      const buses = {};
+      for (const name of ['music', 'ambience', 'sfx']) {
+        const gain = ctx.createGain();
+        gain.gain.value = 1;
+        gain.connect(master);
+        buses[name] = gain;
+      }
+      playerRuntime.context = ctx;
+      playerRuntime.masterGain = master;
+      playerRuntime.analyser = analyser;
+      playerRuntime.buses = buses;
+      ctx.addEventListener('statechange', () => {
+        playerRuntime.unlocked = ctx.state === 'running';
+        playerSendPresence();
+        renderPlayerScreen();
+        if (playerRuntime.unlocked && playerRuntime.latestSnapshot) applyPlayerSnapshot(playerRuntime.latestSnapshot);
+      });
+      return ctx;
+    }
+
+    function playerSetOutputGain(enabled, db) {
+      if (!playerRuntime.masterGain || !playerRuntime.context) return;
+      const target = enabled && playerRuntime.unlocked ? dbToGain(clamp(Number(db) || 0, -40, 0)) : 0.0001;
+      const param = playerRuntime.masterGain.gain;
+      param.cancelScheduledValues(playerRuntime.context.currentTime);
+      param.setTargetAtTime(target, playerRuntime.context.currentTime, 0.025);
+    }
+
+    function playerSetBusGains(snapshot) {
+      if (!playerRuntime.context) return;
+      const ducking = snapshot?.ducking || {};
+      for (const name of ['music', 'ambience', 'sfx']) {
+        const baseDb = Number(snapshot?.buses?.[name]);
+        const db = Number.isFinite(baseDb) ? baseDb : 0;
+        const duckDb = ducking.active && name !== 'sfx' ? (Number(ducking.amountDb) || 0) : 0;
+        const param = playerRuntime.buses[name].gain;
+        param.cancelScheduledValues(playerRuntime.context.currentTime);
+        param.setTargetAtTime(dbToGain(db + duckDb), playerRuntime.context.currentTime, 0.025);
+      }
+    }
+
+    function playerEstimatedPosition(descriptor, duration=0) {
+      let position = Math.max(0, Number(descriptor?.currentTime) || 0);
+      if (!descriptor?.paused && Number.isFinite(Number(descriptor?.sampledAt))) {
+        position += Math.max(0, Date.now() - Number(descriptor.sampledAt)) / 1000;
+      }
+      if (duration > 0 && descriptor?.loop) position %= duration;
+      else if (duration > 0) position = Math.min(position, Math.max(0, duration - 0.05));
+      return position;
+    }
+
+    function playerSetNodeGain(node, gainDb, fadeSec=0.08) {
+      if (!node?.gainNode || !playerRuntime.context) return;
+      const param = node.gainNode.gain;
+      param.cancelScheduledValues(playerRuntime.context.currentTime);
+      param.setTargetAtTime(dbToGain(Number(gainDb) || 0), playerRuntime.context.currentTime, Math.max(0.01, fadeSec / 4));
+      node.gainDb = Number(gainDb) || 0;
+    }
+
+    function playerPlayNode(node) {
+      if (!node || node.cancelled) return;
+      node.shouldPlay = true;
+      if (!node.ready || !playerRuntime.unlocked || !playerRuntime.enabled) return;
+      node.audioEl.play().then(() => {
+        if (!node.cancelled) {
+          playerRuntime.statusMessage = '';
+          renderPlayerScreen();
+        }
+      }).catch(error => {
+        console.warn('Player audio could not start', error);
+        playerRuntime.statusMessage = 'playback-error';
+        renderPlayerScreen();
+      });
+    }
+
+    function playerPauseNode(node) {
+      if (!node || node.cancelled) return;
+      node.shouldPlay = false;
+      try { node.audioEl.pause(); } catch {}
+    }
+
+    function playerCreateNode({ assetId, bus, gainDb=0, loop=false, currentTime=0, sampledAt=Date.now(), paused=false, fadeSec=0.12, voiceId=null, onEnded=null }) {
+      const ctx = ensurePlayerAudio();
+      const audioEl = new Audio();
+      audioEl.preload = 'auto';
+      audioEl.crossOrigin = 'anonymous';
+      audioEl.loop = !!loop;
+      audioEl.src = playerStreamUrl(assetId);
+      audioEl.addEventListener('play', () => renderPlayerScreen());
+      audioEl.addEventListener('pause', () => renderPlayerScreen());
+      const source = ctx.createMediaElementSource(audioEl);
+      const gainNode = ctx.createGain();
+      gainNode.gain.value = 0.0001;
+      source.connect(gainNode);
+      gainNode.connect(playerRuntime.buses[bus]);
+      const node = {
+        assetId, bus, audioEl, source, gainNode, loop: !!loop, voiceId,
+        gainDb: Number(gainDb) || 0, currentTime: Math.max(0, Number(currentTime) || 0),
+        sampledAt: Number(sampledAt) || Date.now(), shouldPlay: !paused,
+        ready: audioEl.readyState >= 1, cancelled: false, onEnded,
+      };
+      const prepare = () => {
+        if (node.cancelled) return;
+        node.ready = true;
+        const elapsed = node.shouldPlay ? Math.max(0, Date.now() - node.sampledAt) / 1000 : 0;
+        let target = Math.max(0, node.currentTime + elapsed);
+        if (audioEl.duration && Number.isFinite(audioEl.duration)) {
+          if (node.loop) target %= audioEl.duration;
+          else if (target >= audioEl.duration - 0.04) {
+            node.cancelled = true;
+            node.onEnded?.(node);
+            return;
+          }
+        }
+        if (target > 0.05) {
+          try { audioEl.currentTime = target; } catch {}
+        }
+        playerSetNodeGain(node, node.gainDb, fadeSec);
+        if (node.shouldPlay && playerRuntime.enabled && playerRuntime.unlocked) playerPlayNode(node);
+      };
+      audioEl.addEventListener('loadedmetadata', prepare, { once: true });
+      if (node.ready) queueMicrotask(prepare);
+      audioEl.addEventListener('ended', () => node.onEnded?.(node));
+      audioEl.addEventListener('error', () => {
+        if (node.cancelled) return;
+        node.cancelled = true;
+        node.onEnded?.(node);
+        console.warn('Player audio asset failed to load', assetId);
+      }, { once: true });
+      return node;
+    }
+
+    function playerStopNode(node, fadeSec=0.12) {
+      if (!node || node.cancelled) return;
+      node.cancelled = true;
+      const ctx = playerRuntime.context;
+      if (ctx && node.gainNode) {
+        const param = node.gainNode.gain;
+        param.cancelScheduledValues(ctx.currentTime);
+        param.setTargetAtTime(0.0001, ctx.currentTime, Math.max(0.01, fadeSec / 4));
+      }
+      setTimeout(() => {
+        try { node.audioEl.pause(); } catch {}
+        try { node.source.disconnect(); } catch {}
+        try { node.gainNode.disconnect(); } catch {}
+      }, Math.max(40, fadeSec * 1000 + 40));
+    }
+
+    function playerStopSfx(voiceId, fadeSec=0.05) {
+      const node = playerRuntime.sfx.get(voiceId);
+      if (!node) return;
+      playerRuntime.sfx.delete(voiceId);
+      playerStopNode(node, fadeSec);
+      renderPlayerScreen();
+    }
+
+    function playerSyncMusic(snapshot) {
+      const desired = snapshot?.mode === 'stopped' ? null : snapshot?.music;
+      const current = playerRuntime.music;
+      if (!desired?.assetId) {
+        if (current) {
+          playerRuntime.music = null;
+          playerStopNode(current, 0.12);
+        }
+        return;
+      }
+      const targetPosition = Math.max(0, Number(desired.currentTime) || 0);
+      const paused = !!desired.paused;
+      const loop = desired.loopMode === 'track';
+      if (current && current.assetId === desired.assetId && !current.cancelled) {
+        current.audioEl.loop = loop;
+        current.loop = loop;
+        if (current.ready) {
+          const estimated = playerEstimatedPosition({ currentTime: targetPosition, sampledAt: snapshot.sampledAt, paused, loop }, current.audioEl.duration || 0);
+          if (Math.abs((Number(current.audioEl.currentTime) || 0) - estimated) > 2.5 && (!current.audioEl.duration || estimated < current.audioEl.duration - 0.1)) {
+            try { current.audioEl.currentTime = estimated; } catch {}
+          }
+        }
+        if (paused) playerPauseNode(current); else playerPlayNode(current);
+        return;
+      }
+      if (current) {
+        playerRuntime.music = null;
+        playerStopNode(current, Math.min(1.5, Math.max(0.12, Number(desired.crossfadeSec) || 0.12)));
+      }
+      const node = playerCreateNode({
+        assetId: desired.assetId, bus: 'music', gainDb: 0, loop,
+        currentTime: targetPosition, sampledAt: snapshot.sampledAt, paused,
+        fadeSec: Math.min(1.5, Math.max(0.12, Number(desired.crossfadeSec) || 0.12)),
+        onEnded: () => {
+          if (playerRuntime.music === node) {
+            playerRuntime.music = null;
+            playerPost({ type: 'sync_request' });
+            renderPlayerScreen();
+          }
+        },
+      });
+      playerRuntime.music = node;
+    }
+
+    function playerSyncAmbience(snapshot) {
+      const wanted = new Map((snapshot?.mode === 'stopped' ? [] : (snapshot?.ambience || []))
+        .filter(item => item?.assetId).map(item => [item.assetId, item]));
+      for (const [assetId, node] of playerRuntime.ambience) {
+        if (!wanted.has(assetId)) {
+          playerRuntime.ambience.delete(assetId);
+          playerStopNode(node, 0.12);
+        }
+      }
+      for (const [assetId, item] of wanted) {
+        let node = playerRuntime.ambience.get(assetId);
+        if (!node || node.cancelled) {
+          node = playerCreateNode({
+            assetId, bus: 'ambience', gainDb: Number(item.volDb) || 0, loop: true,
+            currentTime: Number(item.currentTime) || 0, sampledAt: snapshot.sampledAt,
+            fadeSec: Math.min(1, Math.max(0.08, Number(item.fadeSec) || 0.12)),
+          });
+          playerRuntime.ambience.set(assetId, node);
+        } else {
+          playerSetNodeGain(node, Number(item.volDb) || 0, 0.08);
+          if (!node.audioEl.paused) {
+            const estimated = playerEstimatedPosition({ currentTime: item.currentTime, sampledAt: snapshot.sampledAt }, node.audioEl.duration || 0);
+            if (Math.abs((Number(node.audioEl.currentTime) || 0) - estimated) > 3 && (!node.audioEl.duration || estimated < node.audioEl.duration - 0.1)) {
+              try { node.audioEl.currentTime = estimated; } catch {}
+            }
+          }
+          playerPlayNode(node);
+        }
+      }
+    }
+
+    function playerSyncSfxLoops(snapshot) {
+      const wanted = new Map((snapshot?.mode === 'stopped' ? [] : (snapshot?.sfxLoops || []))
+        .filter(item => item?.loop && item?.voiceId && item?.assetId).map(item => [item.voiceId, item]));
+      for (const [voiceId, node] of playerRuntime.sfx) {
+        if (node.loop && !wanted.has(voiceId)) playerStopSfx(voiceId, 0.05);
+      }
+      for (const [voiceId, item] of wanted) {
+        let node = playerRuntime.sfx.get(voiceId);
+        if (!node || node.cancelled) {
+          node = playerCreateNode({
+            assetId: item.assetId, bus: 'sfx', gainDb: Number(item.gainDb) || 0, loop: true,
+            currentTime: Number(item.currentTime) || 0, sampledAt: snapshot.sampledAt,
+            voiceId,
+            onEnded: () => { if (playerRuntime.sfx.get(voiceId) === node) playerRuntime.sfx.delete(voiceId); renderPlayerScreen(); },
+          });
+          playerRuntime.sfx.set(voiceId, node);
+        } else {
+          playerSetNodeGain(node, Number(item.gainDb) || 0, 0.08);
+          playerPlayNode(node);
+        }
+      }
+    }
+
+    function playerStopEverything() {
+      if (playerRuntime.music) playerStopNode(playerRuntime.music, 0.08);
+      playerRuntime.music = null;
+      for (const node of playerRuntime.ambience.values()) playerStopNode(node, 0.08);
+      playerRuntime.ambience.clear();
+      for (const node of playerRuntime.sfx.values()) playerStopNode(node, 0.05);
+      playerRuntime.sfx.clear();
+    }
+
+    function applyPlayerSnapshot(snapshot) {
+      if (!snapshot || !playerRuntime.unlocked) return;
+      playerRuntime.latestSnapshot = snapshot;
+      playerRuntime.enabled = !!snapshot.enabled;
+      if (!playerRuntime.enabled) {
+        playerStopEverything();
+        playerSetOutputGain(false, snapshot.playerDb);
+        renderPlayerScreen();
+        return;
+      }
+      playerSetBusGains(snapshot);
+      playerSetOutputGain(true, snapshot.playerDb);
+      playerSyncMusic(snapshot);
+      playerSyncAmbience(snapshot);
+      playerSyncSfxLoops(snapshot);
+      renderPlayerScreen();
+    }
+
+    function playerStartSfx(message) {
+      if (!playerRuntime.unlocked || !playerRuntime.enabled || !message?.assetId || !message?.voiceId) return;
+      const sentAt = Number(message.sentAt) || Date.now();
+      if (!message.loop && Date.now() - sentAt > 7000) return;
+      if (playerRuntime.sfx.has(message.voiceId)) return;
+      const node = playerCreateNode({
+        assetId: message.assetId, bus: 'sfx', gainDb: Number(message.gainDb) || 0,
+        loop: !!message.loop, currentTime: 0, sampledAt: sentAt, voiceId: message.voiceId,
+        fadeSec: 0.025,
+        onEnded: () => {
+          if (playerRuntime.sfx.get(message.voiceId) === node) playerRuntime.sfx.delete(message.voiceId);
+          renderPlayerScreen();
+        },
+      });
+      playerRuntime.sfx.set(message.voiceId, node);
+      renderPlayerScreen();
+    }
+
+    function handlePlayerMessage(message) {
+      if (!message || typeof message !== 'object') return;
+      if (message.type === 'snapshot') {
+        playerRuntime.latestSnapshot = message.payload || null;
+        playerRuntime.enabled = !!message.payload?.enabled;
+        if (playerRuntime.unlocked) applyPlayerSnapshot(message.payload);
+        else renderPlayerScreen();
+        return;
+      }
+      if (message.type === 'control') {
+        playerRuntime.enabled = !!message.enabled;
+        if (!playerRuntime.enabled) {
+          playerStopEverything();
+          playerSetOutputGain(false, playerRuntime.latestSnapshot?.playerDb);
+        } else if (playerRuntime.unlocked && playerRuntime.latestSnapshot) {
+          applyPlayerSnapshot(playerRuntime.latestSnapshot);
+        }
+        renderPlayerScreen();
+        return;
+      }
+      if (message.type === 'sfx') {
+        if (message.action === 'play') playerStartSfx(message);
+        else if (message.action === 'stop') playerStopSfx(message.voiceId, Number(message.fadeSec) || 0.05);
+      }
+    }
+
+    function playerHasActiveAudio() {
+      const playing = node => !!node && !!node.audioEl && !node.audioEl.paused && !node.cancelled;
+      return playing(playerRuntime.music)
+        || Array.from(playerRuntime.ambience.values()).some(playing)
+        || Array.from(playerRuntime.sfx.values()).some(playing);
+    }
+
+    function playerStatusText() {
+      if (playerRuntime.statusMessage === 'unavailable') return t('playerOutputDisconnected');
+      if (playerRuntime.statusMessage === 'playback-error') return t('playerAudioFailed');
+      if (!playerRuntime.unlocked) return t('playerWaiting');
+      if (!playerRuntime.enabled) return t('playerOutputOff');
+      if (playerHasActiveAudio()) return t('playerPlaying');
+      if (playerRuntime.sfx.size > 0) return t('playerStarting');
+      const snapshot = playerRuntime.latestSnapshot;
+      if (!snapshot || snapshot.mode === 'stopped') return t('playerStopped');
+      const ambienceCount = Array.isArray(snapshot.ambience) ? snapshot.ambience.length : 0;
+      const loopCount = Array.isArray(snapshot.sfxLoops) ? snapshot.sfxLoops.length : 0;
+      if (snapshot.music?.paused && ambienceCount === 0 && loopCount === 0) return t('playerPaused');
+      const requestedPlayback = (!!snapshot.music && !snapshot.music.paused) || ambienceCount > 0 || loopCount > 0;
+      return requestedPlayback ? t('playerStarting') : t('playerReady');
+    }
+
+    function schedulePlayerWaveform() {
+      if (playerRuntime.waveformFrame !== null) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      playerRuntime.waveformFrame = reduced
+        ? window.setTimeout(drawPlayerWaveform, 140)
+        : window.requestAnimationFrame(drawPlayerWaveform);
+    }
+
+    function drawPlayerWaveform() {
+      playerRuntime.waveformFrame = null;
+      const canvas = document.getElementById('player-waveform');
+      if (!canvas) return;
+      const ctx = canvas.getContext?.('2d');
+      if (ctx) {
+        const width = canvas.width;
+        const height = canvas.height;
+        const barCount = 7;
+        const barWidth = 5;
+        const gap = 8;
+        const totalWidth = barCount * barWidth + (barCount - 1) * gap;
+        const startX = (width - totalWidth) / 2;
+        const active = playerRuntime.enabled && playerRuntime.unlocked && !!playerRuntime.analyser && playerHasActiveAudio();
+        const analyser = playerRuntime.analyser;
+        const bins = new Uint8Array(analyser?.frequencyBinCount || 512);
+        if (active) analyser.getByteFrequencyData(bins);
+        ctx.clearRect(0, 0, width, height);
+        const sampleRate = playerRuntime.context?.sampleRate || 48000;
+        const binHz = sampleRate / (analyser?.fftSize || 1024);
+        const minBin = Math.max(1, Math.floor(50 / binHz));
+        const maxBin = Math.min(bins.length - 1, Math.max(minBin + 1, Math.floor(5000 / binHz)));
+        const ratio = maxBin / minBin;
+        for (let i = 0; i < barCount; i++) {
+          const first = Math.max(minBin, Math.round(minBin * Math.pow(ratio, i / barCount)));
+          const next = Math.max(first + 1, Math.round(minBin * Math.pow(ratio, (i + 1) / barCount)));
+          const last = Math.min(maxBin + 1, next);
+          let energy = 0;
+          let samples = 0;
+          for (let j = first; j < last; j++) { energy += bins[j] * bins[j]; samples++; }
+          const level = active && samples ? Math.sqrt(energy / samples) : 0;
+          const response = Math.pow(Math.min(1, level / 255), 0.8);
+          const barHeight = active ? 3 + response * (height * 0.66) : 3;
+          const x = startX + i * (barWidth + gap);
+          const y = (height - barHeight) / 2;
+          ctx.fillStyle = active ? '#34d399' : '#475569';
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, barWidth, barHeight, barWidth / 2);
+          else ctx.rect(x, y, barWidth, barHeight);
+          ctx.fill();
+        }
+      }
+      schedulePlayerWaveform();
+    }
+
+    function renderPlayerScreen() {
+      const root = document.getElementById('app');
+      if (!root) return;
+      document.title = 'DnD Soundboard';
+      root.innerHTML = '';
+      root.className = 'min-h-screen flex items-center justify-center p-6';
+      const content = el('main', { class: 'w-full max-w-sm text-center', 'aria-label': t('playerAudioActive') }, [
+        el('div', { class: 'mx-auto mb-6 h-1 w-16 rounded-full bg-emerald-500/80', 'aria-hidden': 'true' }),
+        el('h1', { class: 'text-xl font-bold tracking-tight text-slate-100', text: 'DnD Soundboard' }),
+        el('p', { class: 'mt-4 text-sm text-slate-300', role: 'status', 'aria-live': 'polite', text: playerStatusText() }),
+        el('canvas', { id: 'player-waveform', class: 'playerWaveform mx-auto mt-5 block', width: '160', height: '48', 'aria-hidden': 'true' }),
+        !playerRuntime.unlocked && playerRuntime.statusMessage !== 'unavailable' ? el('button', {
+          type: 'button', class: 'mt-6 px-4 py-2.5 rounded-lg btnPrimary font-semibold',
+          text: playerRuntime.statusMessage === 'playback-error' ? t('playerAudioFailed') : t('playerAudioEnable'),
+          onClick: enablePlayerAudio,
+        }) : null,
+      ]);
+      root.append(content);
+      schedulePlayerWaveform();
+    }
+
+    async function enablePlayerAudio() {
+      try {
+        const ctx = ensurePlayerAudio();
+        await ctx.resume();
+        playerRuntime.unlocked = ctx.state === 'running';
+        playerRuntime.statusMessage = '';
+        playerSendPresence();
+        if (playerRuntime.latestSnapshot) applyPlayerSnapshot(playerRuntime.latestSnapshot);
+        renderPlayerScreen();
+      } catch (error) {
+        console.warn('Player audio unlock failed', error);
+        playerRuntime.unlocked = false;
+        playerRuntime.statusMessage = 'playback-error';
+        playerSendPresence();
+        renderPlayerScreen();
+      }
+    }
+
+    function initPlayerTab(token) {
+      if (!PLAYER_TOKEN_RE.test(token || '') || typeof window.BroadcastChannel !== 'function') {
+        playerRuntime.statusMessage = 'unavailable';
+        renderPlayerScreen();
+        return;
+      }
+      playerRuntime.token = token;
+      try {
+        playerRuntime.channel = new BroadcastChannel(`${PLAYER_CHANNEL_PREFIX}${token}`);
+        playerRuntime.channel.onmessage = event => handlePlayerMessage(event.data);
+      } catch (error) {
+        playerRuntime.statusMessage = 'unavailable';
+        renderPlayerScreen();
+        return;
+      }
+      renderPlayerScreen();
+      playerSendPresence('hello');
+      playerRuntime.heartbeatTimer = setInterval(() => playerSendPresence('presence'), 1500);
+      window.addEventListener('beforeunload', () => {
+        playerSendPresence('bye');
+        try { playerRuntime.channel?.close(); } catch {}
+      }, { once: true });
+    }
+
     function setAssetStatus(bucket, assetId, status, error=null) {
       const target = state.audio[bucket];
       if (!target?.status) return;
@@ -710,7 +1476,8 @@
       if (state.audio.ctx) return state.audio.ctx;
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const master = ctx.createGain();
-      master.gain.value = dbToGain(state.audio.master.db);
+      const playerHasOutput = !IS_PLAYER_TAB && playerSync.selectedTarget === 'player' && playerSync.outputEnabled && playerSync.online;
+      master.gain.value = playerHasOutput ? 0.0001 : dbToGain(state.audio.master.db);
       master.connect(ctx.destination);
       state.audio.master.gain = master;
 
@@ -750,7 +1517,8 @@
       if (state.audio.master.gain) {
         const ctx = state.audio.ctx;
         state.audio.master.gain.gain.cancelScheduledValues(ctx.currentTime);
-        state.audio.master.gain.gain.linearRampToValueAtTime(dbToGain(db), ctx.currentTime + 0.03);
+        const playerHasOutput = !IS_PLAYER_TAB && playerSync.selectedTarget === 'player' && playerSync.outputEnabled && playerSync.online;
+        state.audio.master.gain.gain.linearRampToValueAtTime(playerHasOutput ? 0.0001 : dbToGain(db), ctx.currentTime + 0.03);
       }
       clearTimeout(state.audio.master.saveTimer);
       state.audio.master.saveTimer = setTimeout(() => {
@@ -955,6 +1723,7 @@
         }
       }
       render();
+      publishPlayerSnapshot();
     }
 
     function setAmbienceGain(assetId, volDb) {
@@ -964,6 +1733,7 @@
       node.gainNode.gain.cancelScheduledValues(ctx.currentTime);
       const layerGainDb = clamp(Number(volDb) || 0, -40, 12);
       node.gainNode.gain.linearRampToValueAtTime(dbToGain(layerGainDb), ctx.currentTime + 0.08);
+      publishPlayerSnapshot();
     }
 
     // ---------------------- SFX: AudioBuffer preload + polyphonic playback ----------------------
@@ -1039,6 +1809,10 @@
       for (const voice of voices) {
         const id = voice.ownerPadId || voice.assetId;
         if (!voice) continue;
+        if (!voice.stopping) {
+          voice.stopping = true;
+          sendPlayerMessage({ type: 'sfx', action: 'stop', voiceId: voice.syncId, fadeSec });
+        }
         const ctx = state.audio.ctx;
         try {
           if (voice.gain && ctx) {
@@ -1081,7 +1855,7 @@
       const gainDb = clamp(Number.isFinite(Number(pad?.gainDb)) ? Number(pad.gainDb) : 0, -60, 12);
       const effectiveMode = padMode || pad?.mode || 'poly';
       const shouldLoop = loop == null ? effectiveMode === 'loop' : !!loop;
-      const voice = { assetId, ownerPadId: padId, mode: cached.mode, padMode: effectiveMode, loop: shouldLoop, gain: null, src: null, audioEl: null, url: cached.mode === 'element' ? cached.url : null, gainDb };
+      const voice = { syncId: newSyncId(), assetId, ownerPadId: padId, mode: cached.mode, padMode: effectiveMode, loop: shouldLoop, gain: null, src: null, audioEl: null, url: cached.mode === 'element' ? cached.url : null, gainDb, startedAt: ctx.currentTime, wallStartedAt: Date.now(), stopping: false };
       state.audio.sfx.allVoices.add(voice);
       if (cached.mode === 'element') {
         const audioEl = new Audio(cached.url);
@@ -1181,6 +1955,7 @@
         state.audio.sfx.holdRequests.delete(padId);
       }
       beginSfxDucking();
+      sendPlayerMessage({ type: 'sfx', action: 'play', voiceId: voice.syncId, assetId: targetAssetId, loop: !!voice.loop, gainDb: voice.gainDb, sentAt: Date.now() });
       setAssetStatus('sfx', padId, 'playing');
       return voice;
     }
@@ -2010,6 +2785,7 @@
     }
 
     function render() {
+      if (!IS_PLAYER_TAB && playerSync.channel) queueMicrotask(publishPlayerSnapshot);
       const focusState = captureFocusState();
       const padMenuScroll = capturePadMenuScroll();
       const root = $('#app');
@@ -2037,6 +2813,8 @@
       }
       const game = state.games.find(g => g.id === state.activeGameId);
       const sc = activeScene();
+      const selectedVolumeDb = playerSync.selectedTarget === 'player' ? playerSync.volumeDb : state.audio.master.db;
+      const selectedVolumeLabel = playerSync.selectedTarget === 'player' ? t('playerTabVolume') : t('localOutput');
 
       const header = el('div', { class: 'sticky top-0 z-30 border-b border-slate-800 bg-slate-950/85 backdrop-blur' }, [
         el('div', { class: 'mx-auto max-w-7xl px-4 py-3 flex flex-col gap-3' }, [
@@ -2069,10 +2847,12 @@
             ])
           ]),
 
-          el('div', { class: 'flex items-center gap-3 card rounded-lg px-3 py-2' }, [
-            el('span', { class: 'text-xs font-extrabold text-slate-300 w-16', text: 'MASTER' }),
-            el('input', { type: 'range', min: -40, max: 0, step: 1, value: state.audio.master.db, 'data-focus-key': 'master-volume', class: 'flex-1 accent-emerald-500', onInput: (e) => setMasterDb(Number(e.target.value)) }),
-            el('span', { class: 'text-xs text-slate-400 w-14 text-right tabular', text: `${state.audio.master.db} dB` }),
+          el('div', { class: 'flex flex-wrap items-center gap-3 card rounded-lg px-3 py-2' }, [
+            renderOutputTargetSwitch(),
+            el('span', { class: 'text-xs font-extrabold text-slate-300 min-w-24', text: selectedVolumeLabel }),
+            el('input', { type: 'range', min: -40, max: 0, step: 1, value: selectedVolumeDb, 'data-focus-key': 'selected-output-volume', class: 'flex-1 min-w-28 accent-emerald-500', onInput: (e) => setSelectedOutputDb(Number(e.target.value)) }),
+            el('span', { class: 'text-xs text-slate-400 w-14 text-right tabular', text: `${selectedVolumeDb} dB` }),
+            el('span', { class: 'text-[11px] text-slate-400 w-full sm:w-auto sm:ml-auto text-left sm:text-right', role: 'status', 'aria-live': 'polite', text: playerOutputStatusText() }),
           ]),
 
         ])
@@ -3005,6 +3785,10 @@
 
     // ---------------------- Boot ----------------------
     (async () => {
+      if (IS_PLAYER_TAB) {
+        initPlayerTab(PLAYER_QUERY_TOKEN);
+        return;
+      }
       await loadTranslations();
       await loadAll();
       render();

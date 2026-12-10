@@ -1033,6 +1033,30 @@ def make_app(
 
         return FileResponse(requested)
 
+    @app.get("/api/stream-by-id/{asset_id}")
+    def stream_asset_by_id(asset_id: str):
+        """Stream an asset by opaque ID without exposing its filename in the URL."""
+        asset = _asset_map().get(asset_id)
+        if not asset:
+            raise HTTPException(status_code=404, detail="Asset not found")
+
+        game_folder = _find_game_folder_by_id(asset.game_id)
+        if not game_folder:
+            raise HTTPException(status_code=404, detail="Unknown game")
+
+        bucket_root = (game_folder / asset.bucket).resolve()
+        requested = (game_folder / asset.rel_path).resolve()
+        try:
+            requested.relative_to(bucket_root)
+        except ValueError:
+            logger.warning("stream_id_path_invalid asset_id=%s", asset_id)
+            raise HTTPException(status_code=400, detail="Invalid asset path")
+        if requested.suffix.lower() not in AUDIO_EXTS:
+            raise HTTPException(status_code=400, detail="Invalid audio type")
+        if not requested.exists() or not requested.is_file():
+            raise HTTPException(status_code=404, detail="File not found")
+        return FileResponse(requested)
+
     # UI hosting
     if ui_dir.exists():
         assets_dir = ui_dir / "assets"
